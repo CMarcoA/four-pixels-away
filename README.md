@@ -12,6 +12,8 @@ That was the part of this project that caught my attention. All three models rea
 
 This project grew out of what I learned about convolution and pooling in COMP 3360 at the University of Manitoba. The first part helped me understand what a filter picks up. The second made me question what I was actually measuring when I said my model was accurate.
 
+In [Section 4](#4-why-did-that-corner-still-give-the-cnn-trouble), I also look at two research papers that gave me ideas for what to try next, from drawing a thicker X to changing how the CNN downsamples its feature maps.
+
 [Read my original COMP 3360 report (PDF, 9 pages)](report.pdf)
 
 The three figures here were made for this project. You'll find my original filter and pooling figures on page 1 of the report, the validation curves on page 5 and the test results on page 6.
