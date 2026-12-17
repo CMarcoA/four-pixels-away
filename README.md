@@ -10,7 +10,7 @@ I can look at all three images and tell you they're an X. So if a model gets eve
 
 That was the part of this project that caught my attention. All three models reached 100% accuracy on centered images. Once I let the symbols move by up to four pixels, one of those scores dropped to **29%**.
 
-I worked on this in COMP 3360 at the University of Manitoba. The first part helped me understand what a filter picks up. The second made me question what I was actually measuring when I said my model was accurate.
+This project grew out of what I learned about convolution and pooling in COMP 3360 at the University of Manitoba. The first part helped me understand what a filter picks up. The second made me question what I was actually measuring when I said my model was accurate.
 
 [Read my original COMP 3360 report (PDF, 9 pages)](report.pdf)
 
@@ -77,6 +77,24 @@ Try following the middle row of the MLP plot. In this run, moving **one pixel ri
 The augmented CNN got every example right at 78 of the 81 positions. Four pixels up and four pixels right, it got **317 of 400** right. I'd be curious to see whether that same corner causes trouble after training with a different seed.
 
 This is a **separate run** using a new implementation and a different sampling method. The first table summarizes randomly shifted examples from my report. The heatmaps give every position equal weight and reuse the same 400 backgrounds. The 32,400 predictions per model aren't independent examples. One run on four synthetic shapes also leaves open how well this carries over to photographs.
+
+<br>
+
+## 4. Why did that corner still give the CNN trouble?
+
+To better understand what I was seeing, I brought in two papers on how CNNs respond when an image shifts. What I found interesting was that they gave me two different things to try with the same X.
+
+**What if I changed the way I drew the X?**
+
+In [*Why do deep convolutional networks generalize so poorly to small image transformations?*](https://arxiv.org/abs/1805.12177), Aharon Azulay and Yair Weiss found that the benefits of training on shifted images can depend on how closely the images resemble the training examples.
+
+That got me thinking about how I generated my data. Every X has the same thickness and the same two diagonals. I moved it around and added noise, but what happens if someone draws a thicker X? I'd like to run the same 81-position test with a few different stroke widths and see how much of that accuracy holds up.
+
+**What if I changed how the CNN shrinks the image?**
+
+Richard Zhang's [*Making Convolutional Networks Shift-Invariant Again*](https://proceedings.mlr.press/v97/zhang19a.html) goes back to something I noticed in the first experiment. Moving an edge by one pixel can put it in a different pooling window. Zhang showed that smoothing the feature maps before downsampling can make predictions more consistent across shifts.
+
+I'd try that with my two pooling layers and compare the heatmaps using the same training data and random seed. I'd look at the other 80 positions too. If the worst spot just moved to a different corner, I'd want to know.
 
 <br>
 
