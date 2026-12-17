@@ -4,11 +4,19 @@
 
 ![The same noisy X centered, shifted two pixels right and shifted four pixels right](figures/cross.png)
 
+*In this example, the background noise stays in place as the X moves to the right.*
+
 I can look at all three images and tell you they're an X. So if a model gets every single image right when the X is in the middle, moving it a little to the right should be fine, right?
 
 That was the part of this project that caught my attention. All three models reached 100% accuracy on centered images. Once I let the symbols move by up to four pixels, one of those scores dropped to **29%**.
 
 I worked on this in COMP 3360 at the University of Manitoba. The first part helped me understand what a filter picks up. The second made me question what I was actually measuring when I said my model was accurate.
+
+[Read my original COMP 3360 report (PDF, 9 pages)](report.pdf)
+
+The three figures here were made for this project. You'll find my original filter and pooling figures on page 1 of the report, the validation curves on page 5 and the test results on page 6.
+
+<br>
 
 ## 1. What does a filter see?
 
@@ -20,17 +28,27 @@ Look at the second column. The teal and orange lines are opposite responses from
 
 In the last column, ReLU sets the negative responses to zero. Then max pooling keeps the strongest response in each 2 × 2 region. I can still see where the vertical edges are, but I've given up some precision about where they started. Move an edge within a pooling window and the maximum might stay the same. Move it across the boundary and a different window can light up.
 
-These are hand-picked filters for illustration. The CNN below learns its own filters during training.
+I recreated this example with hand-picked filters on 20 × 20 images. In the report, I used 24 × 24 images. The CNN below learns its own filters during training.
+
+<br>
 
 ## 2. Did the model learn the shape or where I put it?
 
 I trained three classifiers to recognize a vertical line, a horizontal line, an X and a square outline in noisy 20 × 20 grayscale images.
 
-- **MLP** — A multilayer perceptron reads the image as a list of 400 pixel values. A line one column over activates a different set of inputs.
-- **CNN** — A convolutional neural network reuses each filter across the image. The same filter can pick up an edge in several places.
-- **CNN with augmentation** — I kept the architecture and randomly moved each training image by up to two pixels along each axis.
+
+- **MLP**  
+  A multilayer perceptron reads the image as a list of 400 pixel values. A line one column over activates a different set of inputs.
+
+- **CNN**  
+  A convolutional neural network reuses each filter across the image. The same filter can pick up an edge in several places.
+
+- **CNN with augmentation**  
+  I kept the architecture and randomly moved each training image by up to two pixels along each axis.
 
 For the original course experiment, I implemented the models and training and evaluation functions. The course provided the data generator, experiment settings and driver. Each test set contained 400 images. The two shifted sets sampled horizontal and vertical offsets independently, so “up to four” includes smaller moves too.
+
+<br>
 
 ### Results from my original report
 
@@ -43,6 +61,8 @@ For the original course experiment, I implemented the models and training and ev
 The MLP was actually the first to reach 100% on the centered validation set. If I'd stopped there, I would've picked the model that missed **284 out of 400** images on the hardest test.
 
 The CNN used 92.7% fewer parameters. A big reason is that the MLP connects every pixel to 96 hidden units, while the CNN reuses small filters. The extra training shifts helped the CNN get four more images right on the hardest set. That's a small gain next to the gap between architectures.
+
+<br>
 
 ## 3. What did that last 100% hide?
 
@@ -58,13 +78,17 @@ The augmented CNN got every example right at 78 of the 81 positions. Four pixels
 
 This is a **separate run** using a new implementation and a different sampling method. The first table summarizes randomly shifted examples from my report. The heatmaps give every position equal weight and reuse the same 400 backgrounds. The 32,400 predictions per model aren't independent examples. One run on four synthetic shapes also leaves open how well this carries over to photographs.
 
-## What I'll take with me
+<br>
+
+## My Main Takeaway
 
 I used to think of the validation set as the place where I checked whether the model worked. In this case, I could've kept adding centered images and still missed the thing I cared about.
 
 It reminds me of working with a robot camera. I can line the robot up perfectly for a demo, but the moment someone else takes the controller, the object I care about might be halfway out of frame. That's the test I'd want to see before calling the model reliable.
 
-## Run the follow-up
+<br>
+
+## Run and Simulate
 
 Use Python 3.12 in a virtual environment. The scripts generate the images locally and run on CPU. No dataset download is needed.
 
@@ -76,6 +100,8 @@ python figures.py --source runs --out runs/figures
 ```
 
 For a quick check, add `--epochs 1` to the training command. To try a different initialization and dataset, use `--seed 42`. Run `python figures.py` alone to redraw the figures from the saved results.
+
+<br>
 
 <details>
 <summary>Model details and experiment files</summary>
@@ -90,6 +116,6 @@ The CNN uses two 3 × 3 convolutions with padding 1, first 12 channels and then 
 - [Centered validation history](results/validation.csv)
 - [Run settings](results/settings.txt)
 
-The original coursework used 24 × 24 images for the filter exercise. The illustrations here use the classifier's 20 × 20 symbols for consistency. The follow-up code and illustrations were created with AI assistance for this project. The course handout, starter files and original submission are excluded.
+The follow-up code and illustrations were created with AI assistance for this project. The course handout and starter files are excluded.
 
 </details>
